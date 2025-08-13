@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano 500M - Análise Detalhada</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #1B4332; /* FUTURE GREEN - Verde escuro */
+            color: #e2e8f0;
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: #2D5A3D; /* HOME GREEN - Verde médio */
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .summary-card {
+            background: #40916C; /* INNOVATION GREEN - Verde claro/esmeralda */
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+        }
+
+        .summary-card h3 {
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-card .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.9); /* Fundo branco semi-transparente */
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+            color: #333; /* Texto escuro para melhor contraste */
+        }
+
+        .table-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1B4332; /* Verde escuro para o título */
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            font-size: 0.9rem;
+            color: #333; /* Texto escuro */
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #1B4332; /* Verde escuro */
+            font-size: 0.85rem;
+        }
+
+        tr:hover {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .empreendimento {
+            text-align: left !important;
+            font-weight: 600;
+            color: #1B4332; /* Verde escuro */
+        }
+
+        .vendido {
+            color: #2D5A3D; /* Verde médio */
+            font-weight: 600;
+        }
+
+        .meta {
+            color: #40916C; /* Verde esmeralda */
+            font-weight: 600;
+        }
+
+        .critico {
+            background: rgba(239, 68, 68, 0.1) !important;
+            color: #dc3545;
+            font-weight: 700;
+        }
+
+        .alto {
+            background: rgba(253, 126, 20, 0.1) !important;
+            color: #fd7e14;
+            font-weight: 700;
+        }
+
+        .medio {
+            background: rgba(255, 193, 7, 0.1) !important;
+            color: #ffc107;
+            font-weight: 700;
+        }
+
+        .baixo {
+            background: rgba(40, 167, 69, 0.1) !important;
+            color: #28a745;
+            font-weight: 700;
+        }
+
+        .negativo {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .positivo {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .monthly-table {
+            font-size: 0.8rem;
+        }
+
+        .monthly-table th,
+        .monthly-table td {
+            padding: 0.6rem;
+        }
+
+        .total-row {
+            background: rgba(27, 67, 50, 0.1) !important;
+            font-weight: 700;
+            color: #1B4332;
+        }
+
+        /* Ajustes para os últimos dois cards */
+        .success-box {
+            background: #52B788; /* HOPE GREEN - Verde menta */
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            color: white;
+        }
+
+        .success-box h3 {
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .alert-box {
+            background: #74C69D; /* OPTIMISM BLUE - Azul turquesa */
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            color: white;
+        }
+
+        .alert-box h3 {
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            table {
+                font-size: 0.8rem;
+            }
+            
+            th, td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 PLANO DETALHADO: META R$ 500M</h1>
+            <p>Análise mês a mês para atingir a meta de 500 
+        </div>
+
+        <div class="summary-cards">
+            <div class="summary-card">
+                <h3>Meta Total</h3>
+                <div class="value">R$ 500M</div>
+                <p>Jul-Dez: R$ 247.762M</p>
+            </div>
+            <div class="summary-card">
+                <h3>Vendas Brutas Necessárias</h3>
+                <div class="value">990 un</div>
+                <div style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.8);">165 un/mês + 6% distrato</div>
+            </div>
+            <div class="summary-card">
+                <h3>VGV Líquido Esperado</h3>
+                <div class="value">R$ 247.762M</div>
+                <div style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.8);">Após 6% distrato</div>
+            </div>
+            <div class="summary-card">
+                <h3>Taxa Distrato</h3>
+                <div class="value">6%</div>
+                <p>Baseado no histórico</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-title">📊 PERFORMANCE ATUAL vs META 500M</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Empreendimento</th>
+                        <th>Vendas<br>Jan-Jun</th>
+                        <th>VGV<br>Jan-Jun</th>
+                        <th>Estoque<br>Atual</th>
+                        <th>Meta Jul-Dez<br>(Vendas Brutas)</th>
+                        <th>Meta Jul-Dez<br>(VGV Bruto)</th>
+                        <th>VGV Líquido<br>(Pós-Distrato)</th>
+                        <th>Status<br>Risco</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="empreendimento">Vista Costeira Cumbuco</td>
+                        <td class="vendido">93 un</td>
+                        <td class="vendido">R$ 32.617M</td>
+                        <td>149 un</td>
+                        <td class="meta">80 un</td>
+                        <td class="meta">R$ 28.000M</td>
+                        <td class="meta">R$ 26.320M</td>
+                        <td class="baixo">BAIXO</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Vitória Acácia</td>
+                        <td class="vendido">108 un</td>
+                        <td class="vendido">R$ 19.494M</td>
+                        <td>108 un</td>
+                        <td class="meta">101 un</td>
+                        <td class="meta">R$ 18.180M</td>
+                        <td class="meta">R$ 17.089M</td>
+                        <td class="baixo">BAIXO</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Vitória Eusébio</td>
+                        <td class="vendido">31 un</td>
+                        <td class="vendido">R$ 6.386M</td>
+                        <td>561 un</td>
+                        <td class="meta">192 un</td>
+                        <td class="meta">R$ 39.552M</td>
+                        <td class="meta">R$ 37.179M</td>
+                        <td class="baixo">BAIXO</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Vitória Maracanaú</td>
+                        <td class="vendido">22 un</td>
+                        <td class="vendido">R$ 4.774M</td>
+                        <td>426 un</td>
+                        <td class="meta">160 un</td>
+                        <td class="meta">R$ 34.720M</td>
+                        <td class="meta">R$ 32.637M</td>
+                        <td class="critico">CRÍTICO</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Atlântico Condomínio</td>
+                        <td class="vendido">52 un</td>
+                        <td class="vendido">R$ 19.084M</td>
+                        <td>270 un</td>
+                        <td class="meta">96 un</td>
+                        <td class="meta">R$ 35.232M</td>
+                        <td class="meta">R$ 33.118M</td>
+                        <td class="alto">ALTO</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Vista Parque</td>
+                        <td class="vendido">120 un</td>
+                        <td class="vendido">R$ 39.876M</td>
+                        <td>148 un</td>
+                        <td class="meta">107 un</td>
+                        <td class="meta">R$ 37.664M</td>
+                        <td class="meta">R$ 35.404M</td>
+                        <td class="medio">MÉDIO</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Jóquei</td>
+                        <td class="vendido">71 un</td>
+                        <td class="vendido">R$ 25.134M</td>
+                        <td>200 un</td>
+                        <td class="meta">139 un</td>
+                        <td class="meta">R$ 51.430M</td>
+                        <td class="meta">R$ 48.344M</td>
+                        <td class="baixo">BAIXO</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Paupina</td>
+                        <td class="vendido">0 un</td>
+                        <td class="vendido">R$ 0</td>
+                        <td>82 un</td>
+                        <td class="meta">62 un</td>
+                        <td class="meta">R$ 13.640M</td>
+                        <td class="meta">R$ 12.822M</td>
+                        <td class="critico">NÃO LANÇADO</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Outros (6 empreend.)</td>
+                        <td class="vendido">451 un</td>
+                        <td class="vendido">R$ 104.873M</td>
+                        <td>151 un</td>
+                        <td class="meta">53 un</td>
+                        <td class="meta">R$ 5.194M</td>
+                        <td class="meta">R$ 4.882M</td>
+                        <td class="baixo">BAIXO</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td><strong>TOTAL GERAL</strong></td>
+                        <td><strong>948 un</strong></td>
+                        <td><strong>R$ 252.238M</strong></td>
+                        <td><strong>2.095 un</strong></td>
+                        <td><strong>990 un</strong></td>
+                        <td><strong>R$ 263.612M</strong></td>
+                        <td><strong>R$ 247.795M</strong></td>
+                        <td class="baixo"><strong>FACTÍVEL</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <div class="table-title">📅 CRONOGRAMA MÊS A MÊS PARA R$ 500M</div>
+            <table class="monthly-table">
+                <thead>
+                    <tr>
+                        <th>Empreendimento</th>
+                        <th>Jul/25</th>
+                        <th>Ago/25</th>
+                        <th>Set/25</th>
+                        <th>Out/25</th>
+                        <th>Nov/25</th>
+                        <th>Dez/25</th>
+                        <th>Total<br>Jul-Dez</th>
+                        <th>VGV<br>Jul-Dez</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="empreendimento">Vista Costeira</td>
+                        <td>16 un</td>
+                        <td>16 un</td>
+                        <td>16 un</td>
+                        <td>13 un</td>
+                        <td>11 un</td>
+                        <td>8 un</td>
+                        <td class="vendido">80 un</td>
+                        <td class="vendido">R$ 26.320M</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Vitória Acácia</td>
+                        <td>19 un</td>
+                        <td>19 un</td>
+                        <td>19 un</td>
+                        <td>16 un</td>
+                        <td>14 un</td>
+                        <td>14 un</td>
+                        <td class="vendido">101 un</td>
+                        <td class="vendido">R$ 17.089M</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Vitória Eusébio</td>
+                        <td>27 un</td>
+                        <td>32 un</td>
+                        <td>37 un</td>
+                        <td>37 un</td>
+                        <td>32 un</td>
+                        <td>27 un</td>
+                        <td class="vendido">192 un</td>
+                        <td class="vendido">R$ 37.179M</td>
+                    </tr>
+                    <tr class="critico">
+                        <td class="empreendimento">Vitória Maracanaú</td>
+                        <td>21 un</td>
+                        <td>27 un</td>
+                        <td>32 un</td>
+                        <td>32 un</td>
+                        <td>27 un</td>
+                        <td>21 un</td>
+                        <td class="vendido">160 un</td>
+                        <td class="vendido">R$ 32.637M</td>
+                    </tr>
+                    <tr class="alto">
+                        <td class="empreendimento">Atlântico</td>
+                        <td>13 un</td>
+                        <td>16 un</td>
+                        <td>19 un</td>
+                        <td>19 un</td>
+                        <td>16 un</td>
+                        <td>13 un</td>
+                        <td class="vendido">96 un</td>
+                        <td class="vendido">R$ 33.118M</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Vista Parque</td>
+                        <td>16 un</td>
+                        <td>19 un</td>
+                        <td>21 un</td>
+                        <td>21 un</td>
+                        <td>16 un</td>
+                        <td>14 un</td>
+                        <td class="vendido">107 un</td>
+                        <td class="vendido">R$ 35.404M</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Jóquei</td>
+                        <td>19 un</td>
+                        <td>23 un</td>
+                        <td>27 un</td>
+                        <td>27 un</td>
+                        <td>23 un</td>
+                        <td>20 un</td>
+                        <td class="vendido">139 un</td>
+                        <td class="vendido">R$ 48.344M</td>
+                    </tr>
+                    <tr class="critico">
+                        <td class="empreendimento">Paupina</td>
+                        <td>0 un</td>
+                        <td>16 un</td>
+                        <td>13 un</td>
+                        <td>13 un</td>
+                        <td>11 un</td>
+                        <td>9 un</td>
+                        <td class="vendido">62 un</td>
+                        <td class="vendido">R$ 12.822M</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Outros</td>
+                        <td>8 un</td>
+                        <td>9 un</td>
+                        <td>10 un</td>
+                        <td>10 un</td>
+                        <td>8 un</td>
+                        <td>8 un</td>
+                        <td class="vendido">53 un</td>
+                        <td class="vendido">R$ 4.882M</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td><strong>TOTAL MÊS</strong></td>
+                        <td><strong>139 un</strong></td>
+                        <td><strong>177 un</strong></td>
+                        <td><strong>194 un</strong></td>
+                        <td><strong>188 un</strong></td>
+                        <td><strong>158 un</strong></td>
+                        <td><strong>134 un</strong></td>
+                        <td><strong>990 un</strong></td>
+                        <td><strong>R$ 247.795M</strong></td>
+                    </tr>
+                    <tr class="total-row">
+                        <td><strong>VGV BRUTO MÊS</strong></td>
+                        <td><strong>R$ 37.0M</strong></td>
+                        <td><strong>R$ 47.1M</strong></td>
+                        <td><strong>R$ 51.6M</strong></td>
+                        <td><strong>R$ 50.1M</strong></td>
+                        <td><strong>R$ 42.1M</strong></td>
+                        <td><strong>R$ 35.7M</strong></td>
+                        <td><strong>990 un</strong></td>
+                        <td><strong>R$ 263.6M</strong></td>
+                    </tr>
+                    <tr class="total-row">
+                        <td><strong>VGV LÍQUIDO</strong></td>
+                        <td><strong>R$ 34.8M</strong></td>
+                        <td><strong>R$ 44.3M</strong></td>
+                        <td><strong>R$ 48.5M</strong></td>
+                        <td><strong>R$ 47.1M</strong></td>
+                        <td><strong>R$ 39.6M</strong></td>
+                        <td><strong>R$ 33.6M</strong></td>
+                        <td><strong>-</strong></td>
+                        <td><strong>R$ 247.9M</strong></td>
+                    </tr>
+                    <tr class="total-row">
+                        <td><strong>ACUMULADO</strong></td>
+                        <td><strong>R$ 287.0M</strong></td>
+                        <td><strong>R$ 331.3M</strong></td>
+                        <td><strong>R$ 379.8M</strong></td>
+                        <td><strong>R$ 426.9M</strong></td>
+                        <td><strong>R$ 466.5M</strong></td>
+                        <td><strong>R$ 500.1M</strong></td>
+                        <td><strong>-</strong></td>
+                        <td><strong>🎯 500.1M</strong></td>
+                    </tr></strong></td>
+                        <td><strong>R$ 380.7M</strong></td>
+                        <td><strong>R$ 426.8M</strong></td>
+                        <td><strong>R$ 465.5M</strong></td>
+                        <td><strong>R$ 499.1M</strong></td>
+                        <td><strong>-</strong></td>
+                        <td><strong>🎯 499.1M</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <div class="table-title">🎲 ANÁLISE DE CENÁRIOS PARA META R$ 500M</div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+                <div style="background: rgba(239, 68, 68, 0.1); border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 1.5rem;">
+                    <h3 style="color: #ef4444; margin-bottom: 1rem;">🔴 CENÁRIO PESSIMISTA (25%)</h3>
+                    <div style="font-size: 2rem; font-weight: 900; color: #ef4444; margin-bottom: 1rem;">R$ 420-450M</div>
+                    <p style="color: #94a3b8; margin-bottom: 1rem;">750-800 unidades | Ticket R$ 260K</p>
+                    <div style="font-size: 0.9rem;">
+                        <p><strong>Fatores de Risco:</strong></p>
+                        <p>• Paupina não lança até setembro</p>
+                        <p>• Maracanaú perde guerra vs Gran</p>
+                        <p>• Distrato sobe para 8-10%</p>
+                        <p>• Crise econômica/juros altos</p>
+                        <p>• Atlântico não acelera vendas</p>
+                    </div>
+                </div>
+
+                <div style="background: rgba(245, 158, 11, 0.1); border: 2px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 1.5rem;">
+                    <h3 style="color: #f59e0b; margin-bottom: 1rem;">🟡 CENÁRIO REALISTA (50%)</h3>
+                    <div style="font-size: 2rem; font-weight: 900; color: #f59e0b; margin-bottom: 1rem;">R$ 450-480M</div>
+                    <p style="color: #94a3b8; margin-bottom: 1rem;">850-900 unidades | Ticket R$ 270K</p>
+                    <div style="font-size: 0.9rem;">
+                        <p><strong>Cenário Base:</strong></p>
+                        <p>• Paupina lança em agosto (80% vendido)</p>
+                        <p>• Maracanaú mantém ritmo atual</p>
+                        <p>• Distrato mantém 6% histórico</p>
+                        <p>• Mercado estável</p>
+                        <p>• Ações parcialmente implementadas</p>
+                    </div>
+                </div>
+
+                <div style="background: rgba(34, 197, 94, 0.1); border: 2px solid rgba(34, 197, 94, 0.3); border-radius: 12px; padding: 1.5rem;">
+                    <h3 style="color: #22c55e; margin-bottom: 1rem;">🟢 CENÁRIO OTIMISTA (25%)</h3>
+                    <div style="font-size: 2rem; font-weight: 900; color: #22c55e; margin-bottom: 1rem;">R$ 500-520M</div>
+                    <p style="color: #94a3b8; margin-bottom: 1rem;">990+ unidades | Ticket R$ 280K</p>
+                    <div style="font-size: 0.9rem;">
+                        <p><strong>Fatores de Sucesso:</strong></p>
+                        <p>• Paupina lança Agosto, vende 100%</p>
+                        <p>• Maracanaú vence Gran com diferencial</p>
+                        <p>• Distrato baixa para 4%</p>
+                        <p>• Boom imobiliário Q4</p>
+                        <p>• Todas ações executadas perfeitamente</p>
+                    </div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cenário</th>
+                        <th>Probabilidade</th>
+                        <th>VGV Final</th>
+                        <th>Unidades</th>
+                        <th>Distrato</th>
+                        <th>Investimento</th>
+                        <th>ROI</th>
+                        <th>Principais Drivers</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background: rgba(239, 68, 68, 0.1);">
+                        <td class="empreendimento">🔴 Pessimista</td>
+                        <td class="negativo">25%</td>
+                        <td>R$ 420-450M</td>
+                        <td>750-800 un</td>
+                        <td class="negativo">8-10%</td>
+                        <td>R$ 2-3M</td>
+                        <td class="negativo">5-7x</td>
+                        <td>Crise + Paupina atrasado + Maracanaú perde</td>
+                    </tr>
+                    <tr style="background: rgba(245, 158, 11, 0.1);">
+                        <td class="empreendimento">🟡 Realista</td>
+                        <td class="medio">50%</td>
+                        <td>R$ 450-480M</td>
+                        <td>850-900 un</td>
+                        <td class="medio">6%</td>
+                        <td>R$ 4-5M</td>
+                        <td class="medio">10-12x</td>
+                        <td>Paupina ago + Status quo + Ações básicas</td>
+                    </tr>
+                    <tr style="background: rgba(34, 197, 94, 0.1);">
+                        <td class="empreendimento">🟢 Otimista</td>
+                        <td class="positivo">25%</td>
+                        <td>R$ 500-520M</td>
+                        <td>990+ un</td>
+                        <td class="positivo">4%</td>
+                        <td>R$ 6-8M</td>
+                        <td class="positivo">15-18x</td>
+                        <td>Tudo perfeito + Boom Q4 + Diferencial Maracanaú</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <div class="table-title">⚖️ MATRIZ DE FATORES DE IMPACTO</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fator Crítico</th>
+                        <th>Pessimista</th>
+                        <th>Realista</th>
+                        <th>Otimista</th>
+                        <th>Impacto VGV</th>
+                        <th>Controlabilidade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="empreendimento">Lançamento Paupina</td>
+                        <td class="critico">Set/25 ou não lança</td>
+                        <td class="medio">Ago/25</td>
+                        <td class="baixo">Jul/25</td>
+                        <td>±R$ 15-25M</td>
+                        <td class="baixo">ALTA - Incorporação</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Guerra Maracanaú vs Gran</td>
+                        <td class="critico">Perde mercado</td>
+                        <td class="medio">Empate técnico</td>
+                        <td class="baixo">Vence com diferencial</td>
+                        <td>±R$ 10-20M</td>
+                        <td class="baixo">ALTA - Investimento</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Taxa de Distrato</td>
+                        <td class="critico">8-10%</td>
+                        <td class="medio">6%</td>
+                        <td class="baixo">4%</td>
+                        <td>±R$ 8-15M</td>
+                        <td class="medio">MÉDIA - Qualidade vendas</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Cenário Econômico</td>
+                        <td class="critico">Juros ↑ Crise</td>
+                        <td class="medio">Estável</td>
+                        <td class="baixo">Boom imobiliário</td>
+                        <td>±R$ 20-40M</td>
+                        <td class="critico">BAIXA - Externo</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Acelerar Atlântico</td>
+                        <td class="critico">Mantém 13 un/mês</td>
+                        <td class="medio">15 un/mês</td>
+                        <td class="baixo">18 un/mês</td>
+                        <td>±R$ 5-12M</td>
+                        <td class="baixo">ALTA - Campanha</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Sazonalidade Q4</td>
+                        <td class="critico">-5% vs média</td>
+                        <td class="medio">+10% histórico</td>
+                        <td class="baixo">+20% boom</td>
+                        <td>±R$ 8-18M</td>
+                        <td class="critico">BAIXA - Sazonal</td>
+                    </tr>
+                    <tr>
+                        <td class="empreendimento">Performance Eusébio</td>
+                        <td class="critico">25 un/mês</td>
+                        <td class="medio">30 un/mês</td>
+                        <td class="baixo">35 un/mês</td>
+                        <td>±R$ 4-8M</td>
+                        <td class="baixo">ALTA - Esforço comercial</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <div class="table-title">🎯 PLANO DE CONTINGÊNCIA POR CENÁRIO</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+                <div style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 12px; padding: 1.5rem;">
+                    <h3 style="color: #ef4444; margin-bottom: 1rem;">🔴 Se Cenário Pessimista (R$ 420-450M)</h3>
+                    <div style="font-size: 0.9rem;">
+                        <p><strong>Ações de Emergência:</strong></p>
+                        <p>• Reduzir ticket médio 5-10% (promoções)</p>
+                        <p>• Acelerar lançamento Paupina a qualquer custo</p>
+                        <p>• Investir R$ 3M em campanha agressiva</p>
+                        <p>• Revisar metas individuais empreendimentos</p>
+                        <p>• Intensificar parcerias imobiliárias</p>
+                        <p><strong>Meta Revisada:</strong> R$ 450M mínimo</p>
+                    </div>
+                </div>
+
+                <div style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 12px; padding: 1.5rem;">
+                    <h3 style="color: #f59e0b; margin-bottom: 1rem;">🟡 Se Cenário Realista (R$ 450-480M)</h3>
+                    <div style="font-size: 0.9rem;">
+                        <p><strong>Ações de Otimização:</strong></p>
+                        <p>• Focar investimento nos gargalos</p>
+                        <p>• Intensificar marketing digital</p>
+                        <p>• Acelerar ritmo 2-3 empreendimentos</p>
+                        <p>• Monitorar distrato semanalmente</p>
+                        <p>• Preparar planos para Q4</p>
+                        <p><strong>Meta Alvo:</strong> R$ 480M+ com esforço</p>
+                    </div>
+                </div>
+
+                <div style="background: rgba(34, 197, 94, 0.05); border: 1px solid rgba(34, 197, 94, 0.2); border-radius: 12px; padding: 1.5rem;">
+                    <h3 style="color: #22c55e; margin-bottom: 1rem;">🟢 Se Cenário Otimista (R$ 500M+)</h3>
+                    <div style="font-size: 0.9rem;">
+                        <p><strong>Ações de Aceleração:</strong></p>
+                        <p>• Manter investimentos planejados</p>
+                        <p>• Aproveitar momentum Q4</p>
+                        <p>• Expandir metas para R$ 520M</p>
+                        <p>• Reinvestir parte do lucro extra</p>
+                        <p>• Preparar lançamentos 2026</p>
+                        <p><strong>Meta Stretch:</strong> R$ 520M+ possível</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="success-box">
+            <h3>✅ CONCLUSÃO ESTRATÉGICA: META R$ 500M</h3>
+            <p><strong>Probabilidade Ponderada:</strong> 50% cenário realista (R$ 450-480M) + 25% otimista (R$ 500M+)</p>
+            <p><strong>Meta Oficial:</strong> R$ 480M (segura) | <strong>Meta Stretch:</strong> R$ 500M (desafiadora)</p>
+            <p><strong>Fatores Críticos:</strong> Paupina em agosto + Guerra Maracanaú + Distrato controlado</p>
+ 
+    </div>
+</body>
+</html>
